@@ -1,0 +1,2 @@
+export const APPROVE_CHECKLIST_BUTTON = "//button[contains(text(), 'Approve Rev')]";
+export const CONTINUE_TO_SEND_TO_POWER_APPS_BUTTON = "//button[contains(text(), 'Continue to Send to Power Apps')]";

@@ -1,0 +1,1 @@
+export const COLLECT_FILES_BUTTON = "//button[contains(text(), 'Collect files')]"
