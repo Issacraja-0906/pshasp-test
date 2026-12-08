@@ -1,0 +1,19 @@
+{
+  "name": "pshasp_web_app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test:xray": "node scripts/run-xray-suite.js --report-only",
+    "xray:upload": "node scripts/xray-upload.js",
+    "xray": "node scripts/run-xray-suite.js",
+    "xray:auth": "node scripts/xray-upload.js --auth-only"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "dotenv": "^17.0.0"
+  }
+}
