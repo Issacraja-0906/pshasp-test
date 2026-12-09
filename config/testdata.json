@@ -1,7 +1,7 @@
 {
   "partAProjectInformation": {
     "newCheckListDropDownOption": "scratch",
-    "projectNumber": "71783027",
+    "projectNumber": "38397\nSPENCER FERRELL LITTLE RIVER",
     "projectName": "Test Office Renovation",
     "projectAddress": "123 Main Street, Kansas City, MO 64106",
     "globalPracticeOption": "CDB",
@@ -11,13 +11,13 @@
     "safetyProfessional": "nbharti@burnsmcd.in",
     "region": "Midwest",
     "location": "Kansas City",
-    "constructionStartDate": "2026-11-30",
-    "dateThisPlanNeedsToBeCompleted": "2026-12-30",
+    "constructionStartDate": "2027-11-30",
+    "dateThisPlanNeedsToBeCompleted": "2027-12-30",
     "projectOwingOrganization": "Burns & McDonnell",
     "projectScopeOfWork": "Renovate office space, including electrical, mechanical and interior improvements.",
     "answer": "Yes",
-    "clientDocumentImportFilePath": "C:\\Issac\\PSHASP_Web_App\\documents\\Client_Document.pdf",
-    "additionalDocumentImportFilePath": "C:\\Issac\\PSHASP_Web_App\\documents\\Additional_Document.pdf"
+    "clientDocumentImportFilePath": "documents/Client_Document.pdf",
+    "additionalDocumentImportFilePath": "documents/Additional_Document.pdf"
   },
   "partBEnvironmentalReview": {
     "answer": "Yes"
@@ -36,6 +36,6 @@
     "modificationRequired": "Yes",
     "comment": "Please review the changes.",
     "documentType": "Commented (Track Changes on) Document",
-    "filePath": "C:\\Issac\\PSHASP_Web_App\\documents\\Modification_Required_Document.docx"
+    "filePath": "documents/Modification_Required_Document.docx"
   }
 }

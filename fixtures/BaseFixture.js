@@ -89,7 +89,7 @@ export const test = base.extend({
         const approveChecklistObject = new ApproveChecklist(page);
         await use(approveChecklistObject);
     },
-    
+
     sendToPowerApps: async ({ page }, use) => {
         const sendToPowerAppsObject = new SendToPowerApps(page);
         await use(sendToPowerAppsObject);

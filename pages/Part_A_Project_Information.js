@@ -1,10 +1,40 @@
-import { NEW_CHECKLIST_BUTTON, PROJECT_NUMBER, PROJECT_NUMBER_DROPDOWN, UNSAVED_CHANGES_STATUS, SAVED_STATUS, ENVIRONMENTAL_REVIEW_HEADING_ROLE, ENVIRONMENTAL_REVIEW_HEADING_NAME, PROJECT_NAME, PROJECT_ADDRESS, GLOBAL_PRACTICE_DROPDOWN, STATE, CLIENT, PROJECT_MANAGER, PROJECT_MANAGER_DROPDOWN_OPTION, SELECTED_PROJECT_MANAGER, SAFETY_PROFESSIONAL, SAFETY_PROFESSIONAL_DROPDOWN_OPTION, SELECTED_SAFETY_PROFESSIONAL, REGION, LOCATION, CONSTRUCTION_START_DATE, DATE_THIS_PLAN_NEEDS_TO_BE_COMPLETED, PROJECT_OWING_ORGANIZATION, PROJECT_SCOPE_OF_WORK, SAVE_PROJECT_DETAILS, NUMBER_OF_QUESTIONS, CONTINUE_TO_ENVIRONMENTAL_REVIEW, CLIENT_DOCUMENTS, ADDITIONAL_DOCUMENTS, getDropDownOptionLocator, getGlobalPracticeOptionLocator, getAnswerLocator } from '../locators/Part_A_Project_Information_Locators';
-import testdata from '../config/testdata.json';
 import fs from 'fs';
 import { expect } from '@playwright/test';
+import testdata from '../config/testdata.json';
+import {
+    NEW_CHECKLIST_BUTTON,
+    PROJECT_NUMBER,
+    PROJECT_NUMBER_DROPDOWN,
+    SAVED_STATUS,
+    ENVIRONMENTAL_REVIEW_HEADING_ROLE,
+    ENVIRONMENTAL_REVIEW_HEADING_NAME,
+    PROJECT_NAME,
+    PROJECT_ADDRESS,
+    GLOBAL_PRACTICE_DROPDOWN,
+    STATE,
+    CLIENT,
+    PROJECT_MANAGER,
+    PROJECT_MANAGER_DROPDOWN_OPTION,
+    SELECTED_PROJECT_MANAGER,
+    SAFETY_PROFESSIONAL,
+    SAFETY_PROFESSIONAL_DROPDOWN_OPTION,
+    SELECTED_SAFETY_PROFESSIONAL,
+    REGION,
+    LOCATION,
+    CONSTRUCTION_START_DATE,
+    DATE_THIS_PLAN_NEEDS_TO_BE_COMPLETED,
+    PROJECT_OWING_ORGANIZATION,
+    PROJECT_SCOPE_OF_WORK,
+    NUMBER_OF_QUESTIONS,
+    CONTINUE_TO_ENVIRONMENTAL_REVIEW,
+    CLIENT_DOCUMENTS,
+    ADDITIONAL_DOCUMENTS,
+    getDropDownOptionLocator,
+    getGlobalPracticeOptionLocator,
+    getAnswerLocator,
+} from '../locators/Part_A_Project_Information_Locators';
 
 export class Part_A_Project_Information {
-
     page;
     newChecklistButtonLocator;
     projectNumberLocator;
@@ -24,9 +54,7 @@ export class Part_A_Project_Information {
     dateThisPlanNeedsToBeCompletedInputLocator;
     projectOwningOrganizationInputLocator;
     projectScopeOfWorkInputLocator;
-    saveProjectDetailsButtonLocator;
-    numberOfQuestionsLocator;
-    answerLocator;
+    questions;
     continueToEnvironmentalReviewButtonLocator;
     clientDocumentsButtonLocator;
     additionalDocumentsButtonLocator;
@@ -51,77 +79,97 @@ export class Part_A_Project_Information {
         this.dateThisPlanNeedsToBeCompletedInputLocator = this.page.locator(DATE_THIS_PLAN_NEEDS_TO_BE_COMPLETED);
         this.projectOwningOrganizationInputLocator = this.page.locator(PROJECT_OWING_ORGANIZATION);
         this.projectScopeOfWorkInputLocator = this.page.locator(PROJECT_SCOPE_OF_WORK);
-        this.saveProjectDetailsButtonLocator = this.page.locator(SAVE_PROJECT_DETAILS);
-        this.numberOfQuestionsLocator = this.page.locator(NUMBER_OF_QUESTIONS);
+        this.questions = this.page.locator(NUMBER_OF_QUESTIONS);
         this.continueToEnvironmentalReviewButtonLocator = this.page.locator(CONTINUE_TO_ENVIRONMENTAL_REVIEW);
         this.clientDocumentsButtonLocator = this.page.locator(CLIENT_DOCUMENTS);
         this.additionalDocumentsButtonLocator = this.page.locator(ADDITIONAL_DOCUMENTS);
     }
 
     async partAProjectInformationFunction() {
-        // New Checklist
+        const projectData = testdata.partAProjectInformation;
+
         await this.newChecklistButtonLocator.click();
+        await this.page
+            .locator(getDropDownOptionLocator(projectData.newCheckListDropDownOption))
+            .click();
 
-        //DropDown Option Selection
-        const checklistOption = getDropDownOptionLocator(testdata.partAProjectInformation.newCheckListDropDownOption);
-        await this.page.locator(checklistOption).click();
-
-        await this.projectNumber(testdata.partAProjectInformation.projectNumber);
-        await this.projectName(testdata.partAProjectInformation.projectName);
-        await this.projectAddress(testdata.partAProjectInformation.projectAddress);
-        await this.globalPractice(testdata.partAProjectInformation.globalPracticeOption);
-        await this.state(testdata.partAProjectInformation.state);
-        await this.client(testdata.partAProjectInformation.client);
-        await this.projectManager(testdata.partAProjectInformation.projectManager);
-        await this.safetyProfessional(testdata.partAProjectInformation.safetyProfessional);
-        await this.region(testdata.partAProjectInformation.region);
-        await this.location(testdata.partAProjectInformation.location);
-        await this.constructionStartDate(testdata.partAProjectInformation.constructionStartDate);
-        await this.endDate(testdata.partAProjectInformation.dateThisPlanNeedsToBeCompleted);
-        await this.projectOwningOrganization(testdata.partAProjectInformation.projectOwingOrganization);
-        await this.projectScopeOfWork(testdata.partAProjectInformation.projectScopeOfWork);
+        await this.fillProjectDetails(projectData);
 
         // Completing the required fields creates the checklist and removes the manual Save button.
         await expect(this.page.locator(SAVED_STATUS)).toBeVisible();
 
-        // Questions and Answers
-        await this.numberOfQuestionsLocator.first().waitFor();
-        const numberOfQuestions = await this.numberOfQuestionsLocator.count();
-        for (let i = 1; i <= numberOfQuestions; i++) {
-            const answerLocator = getAnswerLocator(i, testdata.partAProjectInformation.answer);
-            await this.page.locator(answerLocator).click();
-        }
-
-        // Client Documents
-        await this.clientDocumentsButtonLocator.setInputFiles(testdata.partAProjectInformation.clientDocumentImportFilePath);
-
-        // Additional Documents
-        await this.additionalDocumentsButtonLocator.setInputFiles(testdata.partAProjectInformation.additionalDocumentImportFilePath);
+        await this.answerAllQuestions(projectData.answer);
+        await this.clientDocumentsButtonLocator.setInputFiles(projectData.clientDocumentImportFilePath);
+        await this.additionalDocumentsButtonLocator.setInputFiles(projectData.additionalDocumentImportFilePath);
 
         await this.continueToEnvironmentalReviewButtonLocator.click();
-        await expect(this.page.getByRole(ENVIRONMENTAL_REVIEW_HEADING_ROLE, { name: ENVIRONMENTAL_REVIEW_HEADING_NAME })).toBeVisible();
+        await expect(
+            this.page.getByRole(ENVIRONMENTAL_REVIEW_HEADING_ROLE, {
+                name: ENVIRONMENTAL_REVIEW_HEADING_NAME,
+            })
+        ).toBeVisible();
+    }
+
+    async fillProjectDetails(projectData) {
+        await this.projectNumber(projectData.projectNumber);
+        await this.projectName(projectData.projectName);
+        await this.projectAddress(projectData.projectAddress);
+        await this.globalPractice(projectData.globalPracticeOption);
+        await this.state(projectData.state);
+        await this.client(projectData.client);
+        await this.projectManager(projectData.projectManager);
+        await this.safetyProfessional(projectData.safetyProfessional);
+        await this.region(projectData.region);
+        await this.location(projectData.location);
+        await this.constructionStartDate(projectData.constructionStartDate);
+        await this.endDate(projectData.dateThisPlanNeedsToBeCompleted);
+        await this.projectOwningOrganization(projectData.projectOwingOrganization);
+        await this.projectScopeOfWork(projectData.projectScopeOfWork);
+    }
+
+    async answerAllQuestions(answer) {
+        await this.questions.first().waitFor();
+        const questionCount = await this.questions.count();
+
+        for (let questionNumber = 1; questionNumber <= questionCount; questionNumber++) {
+            await this.page.locator(getAnswerLocator(questionNumber, answer)).click();
+        }
     }
 
     async projectNumber(projectNumberValue) {
-        const timestamp = Date.now().toString().slice(-5);
-        const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-        const uniqueProjectNumber = `${timestamp}${random}`;
-        
-        console.log(`Generated unique project number: ${uniqueProjectNumber}`);
-        
-        await this.projectNumberLocator.fill(uniqueProjectNumber);
-        await this.page.waitForTimeout(500);
-        
-        const projectDropdownOptions = await this.projectNumberDropdownLocator.allTextContents().catch(() => []);
-        if (projectDropdownOptions.length > 0) {
+        await this.projectNumberLocator.fill(projectNumberValue);
+        await this.projectNumberDropdownLocator
+            .first()
+            .waitFor({ state: 'visible', timeout: 2000 })
+            .catch(() => {});
+
+        let selectedProjectNumber = projectNumberValue;
+        const dropdownOptionCount = await this.projectNumberDropdownLocator.count();
+
+        if (dropdownOptionCount > 1) {
+            const firstOptionText = await this.projectNumberDropdownLocator.first().innerText();
+            selectedProjectNumber = this.extractProjectNumber(firstOptionText);
             await this.projectNumberDropdownLocator.first().click();
+        } else if (dropdownOptionCount === 1) {
+            const optionText = await this.projectNumberDropdownLocator.first().innerText();
+            const dropdownValue = this.extractProjectNumber(optionText);
+
+            if (dropdownValue === projectNumberValue.trim()) {
+                selectedProjectNumber = dropdownValue;
+                await this.projectNumberDropdownLocator.first().click();
+            }
         }
-        
-        testdata.partAProjectInformation.projectNumber = uniqueProjectNumber;
+
+        testdata.partAProjectInformation.projectNumber = selectedProjectNumber;
         fs.writeFileSync(
             process.env.TEST_DATA_JSON_FILE_PATH,
             JSON.stringify(testdata, null, 2)
         );
+    }
+
+    extractProjectNumber(optionText) {
+        const numberAtStart = optionText.match(/^\s*(\d+)/);
+        return numberAtStart ? numberAtStart[1] : optionText.split(/\r?\n/)[0].trim();
     }
 
     async fillIfEmpty(locator, value) {
@@ -130,8 +178,8 @@ export class Part_A_Project_Information {
             if (!currentValue.trim() && typeof value === 'string' && value.trim()) {
                 await locator.fill(value);
             }
-        } catch (error) {
-            // Field might not exist
+        } catch {
+            // Some optional fields do not exist for every project type.
         }
     }
 
@@ -145,15 +193,19 @@ export class Part_A_Project_Information {
 
     async globalPractice(globalPracticeOptionValue) {
         await expect(this.globalPracticeDropdownLocator).toBeEnabled();
-        if (!(await this.globalPracticeDropdownLocator.getAttribute('class') || '').split(/\s+/).includes('placeholder')) {
+        const classNames = (await this.globalPracticeDropdownLocator.getAttribute('class')) || '';
+        const alreadySelected = !classNames.split(/\s+/).includes('placeholder');
+
+        if (alreadySelected) {
             return;
         }
+
         if (typeof globalPracticeOptionValue !== 'string' || !globalPracticeOptionValue.trim()) {
             throw new Error('Missing test JSON fallback for globalPracticeOption');
         }
+
         await this.globalPracticeDropdownLocator.click();
-        const globalPracticeOption = getGlobalPracticeOptionLocator(globalPracticeOptionValue);
-        await this.page.locator(globalPracticeOption).click();
+        await this.page.locator(getGlobalPracticeOptionLocator(globalPracticeOptionValue)).click();
     }
 
     async state(stateValue) {
@@ -169,7 +221,7 @@ export class Part_A_Project_Information {
         if (await selectedPeople.count() > 0) {
             return;
         }
-        
+
         await this.projectManagerInputLocator.fill(projectManagerValue);
         await this.projectManagerDropdownOptionLocator.filter({ hasText: projectManagerValue }).click();
     }
@@ -179,7 +231,7 @@ export class Part_A_Project_Information {
         if (await selectedPeople.count() > 0) {
             return;
         }
-        
+
         await this.safetyProfessionalInputLocator.fill(safetyProfessionalValue);
         await this.safetyProfessionalDropdownOptionLocator.filter({ hasText: safetyProfessionalValue }).click();
     }
