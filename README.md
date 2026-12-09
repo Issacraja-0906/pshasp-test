@@ -16,7 +16,13 @@ SAFETY_PROFESSIONAL_PASSWORD=
 TEST_DATA_JSON_FILE_PATH=./config/testdata.json
 ```
 
-In [`config/testdata.json`](config/testdata.json), check the directory users to assign to the checklist and the paths to the files to upload. Part A generates an eight-digit project number and writes it back to this file. Later sessions read that number to reopen the same checklist.
+In [`config/testdata.json`](config/testdata.json), check the directory users to assign to the checklist and the paths to the files to upload. Part A enters the configured project number and handles the project suggestions as follows:
+
+- If one suggestion exactly matches the configured number, it selects that suggestion.
+- If several suggestions are available, it selects the first one.
+- If no suggestion is available, it continues with the configured number.
+
+Only the numeric project number is written back to `testdata.json`; any project description shown in the suggestion is removed. Later sessions read the saved number to reopen the same checklist.
 
 ## Run the workflow
 
@@ -38,9 +44,40 @@ Use `npx playwright show-report` to inspect the HTML report and trace. To includ
 - `npm run xray:upload` uploads that JSON to the configured Xray Test Execution **without rerunning the browser test**. Use this to retry a failed upload before another Playwright run clears `test-results/`.
 - `npm run xray` runs the spec and uploads the fresh result, including a failed test result. The command exits unsuccessfully if the test or upload fails.
 
-For uploads, set `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET`, and `XRAY_TEST_EXECUTION_KEY` in `.env` or the shell. The execution key identifies the existing Test Execution to update. The separate `XRAY_TEST_CASE_KEY` identifies the Test itself and defaults to `AIAGT-1389`, matching `features/PSHASP.feature`. `npm run xray:auth` checks credentials without uploading results.
+For local uploads, add the following variables to `.env`:
 
-The standard Playwright and CI commands still use only the HTML reporter. To check the Xray scripts without creating a checklist or contacting Xray Cloud, run `node --test integration/xray-workflow.test.mjs`.
+```dotenv
+XRAY_BASE_URL=https://xray.cloud.getxray.app/api/v2
+XRAY_CLIENT_ID=
+XRAY_CLIENT_SECRET=
+XRAY_TEST_PLAN_KEY=
+XRAY_TEST_EXECUTION_KEY=
+XRAY_TEST_CASE_KEY=
+XRAY_INCLUDE_STEPS=false
+```
+
+Create the client credentials in **Jira/Xray Cloud → Xray Settings → API Keys**. The selected Jira user must have access to the project containing the Test, Test Plan, and Test Execution issues. Copy the Client ID and Client Secret from the same API key; do not use a Jira username or password.
+
+The execution key identifies the existing Test Execution to update. The test case key identifies the Xray Test represented by `tests/endToEndFlow.spec.js`.
+
+Check authentication before generating or uploading results:
+
+```powershell
+npm run xray:auth
+```
+
+The expected output is `Xray authentication OK`. A `401` response with `Invalid client credentials` means the Client ID and Client Secret do not form a valid active pair. Generate a new API key, update both `.env` values, and run the authentication check again.
+
+Local commands read `.env`; they do not read GitHub repository secrets. For the pipeline, configure these repository secrets under **Settings → Secrets and variables → Actions**:
+
+- `XRAY_TEST_CLIENT_ID`
+- `XRAY_TEST_CLIENT_SECRET`
+- `XRAY_TEST_PLAN_KEY`
+- `XRAY_TEST_EXECUTION_KEY`
+
+The workflow maps those repository secret names to the environment variable names expected by the Xray scripts.
+
+The standard `npx playwright test` command uses only the HTML reporter. The CI workflow runs `npm run test:xray`, which creates both the HTML and Xray JSON reports before uploading the JSON. To check the Xray scripts without creating a checklist or contacting Xray Cloud, run `node --test integration/xray-workflow.test.mjs`.
 
 ## Troubleshooting the final handoff
 

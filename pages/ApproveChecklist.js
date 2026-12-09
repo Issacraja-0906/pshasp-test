@@ -1,7 +1,6 @@
 import { APPROVE_CHECKLIST_BUTTON, CONTINUE_TO_SEND_TO_POWER_APPS_BUTTON } from '../locators/ApproveChecklistLocators';
 
 export class ApproveChecklist {
-
     page;
     approveChecklistButton;
     continueToSendToPowerAppsButton;
@@ -13,16 +12,7 @@ export class ApproveChecklist {
     }
 
     async approveChecklistFunction() {
-        try {
-
-            //Approve Checklist Button
-            await this.approveChecklistButton.click();
-
-            // Continue to Send to Power Apps Button
-            await this.continueToSendToPowerAppsButton.click();
-        } catch (error) {
-            console.error('Error during Approve Checklist:', error);
-            throw error;
-        }
+        await this.approveChecklistButton.click();
+        await this.continueToSendToPowerAppsButton.click();
     }
 }

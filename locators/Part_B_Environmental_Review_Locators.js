@@ -7,7 +7,6 @@ export const ENVIRONMENTAL_REVIEW_HEADING_ROLE = "heading";
 export const ENVIRONMENTAL_REVIEW_HEADING_NAME = /Part B/;
 export const ANSWER_BUTTON_ROLE = "button";
 
-
 export const getAnswerLocator = (index, inputString) => {
     return "//div[@class='q']["+index+"]//div[@class='seg']//button[contains(text(), '"+inputString+"')]";
 }

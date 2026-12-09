@@ -1,7 +1,6 @@
 import { COLLECT_FILES_BUTTON } from '../locators/CollectFilesLocators';
 
 export class CollectFiles {
-
     page;
     collectFilesButton;
 
@@ -11,13 +10,6 @@ export class CollectFiles {
     }
 
     async collectFilesFunction() {
-        try {
-
-            //Collect Files Button
-            await this.collectFilesButton.click();
-        } catch (error) {
-            console.error('Error during Collect Files:', error);
-            throw error;
-        }
+        await this.collectFilesButton.click();
     }
 }
